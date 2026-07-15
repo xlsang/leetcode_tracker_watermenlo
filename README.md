@@ -1,4 +1,4 @@
-# leetcode_tracker_watermenlo
+# leetcode_tracker_watermelon
 
 A personal, single-click tracker that logs daily programming practice against a 3-a-day goal and visualizes your streaks and progress through a watermelon-themed dashboard.
 
