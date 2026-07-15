@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Practice Patch</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <div class="app">
+    <div class="bg-decor" aria-hidden="true">
+      <span class="blob-1"></span>
+      <span class="blob-2"></span>
+      <span class="blob-3"></span>
+    </div>
+
+    <header class="topbar">
+      <a class="brand" href="{{ url_for('index') }}">
+        <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+          <path d="M15 3 A12 12 0 0 1 27 15 A12 12 0 0 1 3 15 A12 12 0 0 1 15 3 Z" fill="var(--series-1)"/>
+          <path d="M15 3 A12 12 0 0 1 27 15 A12 12 0 0 1 3 15" fill="none" stroke="var(--cream)" stroke-width="2.6"/>
+          <path d="M15 3 A12 12 0 0 1 27 15 A12 12 0 0 1 3 15" fill="none" stroke="var(--rind-dark)" stroke-width="1.4" transform="scale(1.05) translate(-0.7 -0.7)"/>
+          <circle cx="11.5" cy="12" r="1" fill="var(--rind-dark)"/>
+          <circle cx="18.5" cy="12" r="1" fill="var(--rind-dark)"/>
+          <circle cx="15" cy="16.5" r="1" fill="var(--rind-dark)"/>
+          <circle cx="11" cy="17.5" r=".9" fill="var(--rind-dark)"/>
+          <circle cx="19" cy="17.5" r=".9" fill="var(--rind-dark)"/>
+        </svg>
+        <span>Practice Patch</span>
+      </a>
+      <div class="topbar-controls">
+        <div class="tabs" role="tablist">
+          <a class="tab active" href="{{ url_for('index') }}" role="tab" aria-selected="true">Log</a>
+          <a class="tab" href="{{ url_for('dashboard') }}" role="tab" aria-selected="false">Dashboard</a>
+        </div>
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle light and dark theme">◐</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero-card">
+        <div class="ring-wrap">
+          <svg class="ring-svg" viewBox="0 0 220 220" aria-hidden="true">
+            <circle cx="110" cy="110" r="95" fill="none" stroke="var(--border)" stroke-width="14"/>
+            <circle id="ring-progress" class="ring-progress" cx="110" cy="110" r="95" fill="none" stroke="var(--series-1)" stroke-width="14"
+                    stroke-linecap="round" stroke-dasharray="{{ ring_circumference }}" stroke-dashoffset="{{ ring_offset }}"/>
+            <circle cx="110" cy="110" r="81" fill="none" stroke="var(--rind-dark)" stroke-width="7"/>
+            <circle cx="110" cy="110" r="75" fill="none" stroke="var(--cream)" stroke-width="7"/>
+            <circle cx="110" cy="110" r="72" fill="var(--series-1)"/>
+            <g fill="var(--rind-dark)" transform="rotate(90 110 110)">
+              <ellipse cx="85" cy="90" rx="3" ry="4.5" transform="rotate(-18 85 90)"/>
+              <ellipse cx="132" cy="88" rx="3" ry="4.5" transform="rotate(15 132 88)"/>
+              <ellipse cx="110" cy="118" rx="3" ry="4.5" transform="rotate(2 110 118)"/>
+              <ellipse cx="78" cy="128" rx="2.6" ry="4" transform="rotate(-30 78 128)"/>
+              <ellipse cx="140" cy="130" rx="2.6" ry="4" transform="rotate(28 140 130)"/>
+              <ellipse cx="108" cy="70" rx="2.6" ry="4" transform="rotate(4 108 70)"/>
+            </g>
+          </svg>
+          <div class="ring-center">
+            <span class="ring-total"><span id="ring-count">{{ total }}</span><span class="ring-slash">/</span>{{ goal }}</span>
+            <span class="ring-label">today</span>
+          </div>
+        </div>
+        <div class="hero-copy">
+          <h1 id="hero-heading">{{ "Nice work — today's goal is met." if goal_met else "Keep going — log a practice below." }}</h1>
+          <p id="hero-sub">
+            {% if goal_met %}
+              You've logged {{ total }} of {{ goal }} practices today across {{ categories | join(', ') }}. Tap a language below any time you finish another.
+            {% else %}
+              You've logged {{ total }} of {{ goal }} practices today. {{ goal - total }} more to hit today's goal.
+            {% endif %}
+          </p>
+          <div class="streak-row">
+            <span>5-day window</span>
+            <div class="streak-dots" id="streak-dots">
+              {% for hit in recent_days %}
+              <span class="seed-dot{{ ' hit' if hit else '' }}"></span>
+              {% endfor %}
+            </div>
+            <span>· current streak <span id="streak-text">{{ streak }}</span> day{{ '' if streak == 1 else 's' }}</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="log-grid">
+        {% for category in categories %}
+        <button class="lang-card" data-category="{{ category }}" data-idx="{{ loop.index0 }}">
+          <span class="lang-tag mono">{{ category | upper }}</span>
+          <div class="lang-count" data-count-for="{{ category }}">{{ counts[category] }}</div>
+          <div class="lang-count-label">logged today</div>
+          <div class="lang-ticks" data-ticks-for="{{ category }}">
+            {% for i in range(5) %}
+            <span class="seed-dot{{ ' hit' if i < counts[category] else '' }}"></span>
+            {% endfor %}
+          </div>
+          <div class="lang-total">
+            <b data-alltime-for="{{ category }}">{{ all_time[category] }}</b> all-time
+          </div>
+        </button>
+        {% endfor %}
+      </div>
+      <p class="hint">Tap a language each time you finish a problem — it's logged instantly with a timestamp.</p>
+    </main>
+
+    <footer class="note">Practice Patch · your personal SQL / Python / C# practice log</footer>
+  </div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+# Normalize text files to LF in the repository, regardless of OS.
+* text=auto eol=lf
+
+# Windows batch files need CRLF to run correctly.
+*.bat text eol=crlf
+
+# Binary files should never have line endings touched.
+*.db binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
